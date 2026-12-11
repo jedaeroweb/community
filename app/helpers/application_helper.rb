@@ -1,4 +1,17 @@
 module ApplicationHelper
+  # 리치텍스트(Trix) 본문 출력
+  # - 에디터로 작성된 HTML 본문(이미지 첨부 포함)은 ActionText 렌더링 그대로 출력
+  # - 예전 평문 본문은 줄바꿈 유지를 위해 simple_format 으로 출력
+  def render_rich_content(rich_text)
+    return '' if rich_text.blank?
+
+    if rich_text.body.fragment.source.element_children.any?
+      rich_text.to_s
+    else
+      simple_format(rich_text.to_plain_text)
+    end
+  end
+
   def list_param(lparam)
     lparam[:controller] = nil
     lparam[:action] = nil

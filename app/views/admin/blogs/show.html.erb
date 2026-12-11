@@ -8,7 +8,7 @@
         <h3 class="card-header"><%=@blog.title %></h3>
         <div class="card-body">
           <h3></h3>
-          <div><%=@blog.content %></div>
+          <div><%= render_rich_content(@blog.content) %></div>
           <dl>
             <dt><%= t(:created_at, scope: [:activerecord, :attributes, :blog]) %></dt>
             <dd><%= I18n.l @blog.created_at.to_date, :format => :long %></dd>

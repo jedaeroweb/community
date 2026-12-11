@@ -20,10 +20,9 @@ class TagsController < ApplicationController
         end
       end
 
-      params[:per_page] = 12 unless params[:per_page].present?
 
       @talk_count  =  Talk.tagged_with(params[:tag]).count
-      @talks = Talk.tagged_with(params[:tag]).page(params[:page]).per(params[:per_page])
+      @talks = Talk.tagged_with(params[:tag]).page(params[:page]).per(params[:per_page].presence || 12)
       # @blogs = Blog.tagged_with(params[:tag]).page(params[:page]).per(15)
       #@blog_categories=BlogCategory.where(:leaf=>true).where(:enable=>true)
     else

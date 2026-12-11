@@ -6,7 +6,7 @@
         <div class="card-body">
           <dl>
             <dt><%= t(:content, scope: [:activerecord, :attributes, :question]) %></dt>
-            <dd><%= @question.content %></dd>
+            <dd><%= render_rich_content(@question.content) %></dd>
             <dt><%= t(:created_at, scope: [:activerecord, :attributes, :question]) %></dt>
             <dd><%= I18n.l @question.created_at.to_date, :format => :long %></dd>
             <dt><%= t(:updated_at, scope: [:activerecord, :attributes, :question]) %></dt>
@@ -15,7 +15,7 @@
 
           <% unless @question.answers_count.zero? %>
             <% @question.answers.each do |answer| %>
-            <%=answer.content %>
+            <%= render_rich_content(answer.content) %>
             <ul>
                 <li style="list-style: none">
                   <%= link_to t(:edit), edit_admin_answer_path(answer), :class => "btn btn-link" %>

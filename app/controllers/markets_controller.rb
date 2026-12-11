@@ -6,12 +6,11 @@ class MarketsController < ApplicationController
   # GET /notices
   # GET /notices.json
   def index
-    params[:per_page] = 10 unless params[:per_page].present?
 
     condition = {  enable: true }
 
     @market_count = Market.where(condition).count
-    @markets = Market.where(condition).page(params[:page]).per(params[:per_page]).order('id desc')
+    @markets = Market.where(condition).page(params[:page]).per(params[:per_page].presence || 10).order('id desc')
   end
 
   # GET /notices/1

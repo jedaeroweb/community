@@ -25,7 +25,7 @@ class BlogsController < ApplicationController
     @blog_category_count=BlogCategory.where(enable: true).count
     @blog_categories=BlogCategory.where(enable: true)
 
-    params[:per_page] = 12 unless params[:per_page].present?
+    @per_page = PER_PAGE_OPTIONS.include?(params[:per_page].to_i) ? params[:per_page].to_i : DEFAULT_PER_PAGE
 
     if params[:category]
       @blog_category = BlogCategory.find(params[:category])
@@ -38,7 +38,7 @@ class BlogsController < ApplicationController
     end
 
     @blog_count = Blog.where(condition).count
-    @blogs = Blog.where(condition).page(params[:page]).per(params[:per_page]).order('id desc')
+    @blogs = Blog.where(condition).page(params[:page]).per(@per_page).order('id desc')
 
 
     respond_to do |format|

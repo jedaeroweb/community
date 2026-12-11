@@ -50,8 +50,9 @@
         <% end %>
         </tbody>
       </table>
-      <div id="sl_bottom_menu">
+      <div id="sl_bottom_menu" class="pagination-bar">
         <%= paginate @blogs %>
+        <%= render 'shared/per_page', url: blogs_path %>
       </div>
     </div>
   </div>

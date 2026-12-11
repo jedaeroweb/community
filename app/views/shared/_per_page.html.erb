@@ -1,0 +1,11 @@
+<%= form_with url: url, method: :get, local: true, class: 'per-page-form' do %>
+  <% if params[:category].present? %>
+    <%= hidden_field_tag :category, params[:category] %>
+  <% end %>
+  <label for="per_page" class="visually-hidden">페이지당 개수</label>
+  <%= select_tag :per_page,
+                 options_for_select(ApplicationController::PER_PAGE_OPTIONS.map { |n| ["#{n}개씩", n] }, @per_page),
+                 id: 'per_page', class: 'form-select form-select-sm',
+                 onchange: 'this.form.requestSubmit()' %>
+  <noscript><%= submit_tag '보기', name: nil, class: 'btn btn-sm btn-outline-secondary' %></noscript>
+<% end %>

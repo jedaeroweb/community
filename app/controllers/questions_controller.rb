@@ -25,7 +25,7 @@ class QuestionsController < ApplicationController
     @question_category_count=QuestionCategory.where(enable: true).count
     @question_categories=QuestionCategory.where(enable: true)
 
-    params[:per_page] = 20 unless params[:per_page].present?
+    @per_page = PER_PAGE_OPTIONS.include?(params[:per_page].to_i) ? params[:per_page].to_i : DEFAULT_PER_PAGE
 
     if params[:category]
       @question_category = QuestionCategory.find(params[:category])
@@ -38,7 +38,7 @@ class QuestionsController < ApplicationController
     end
 
     @question_count = Question.where(condition).count
-    @questions = Question.where(condition).page(params[:page]).per(params[:per_page]).order('id desc')
+    @questions = Question.where(condition).page(params[:page]).per(@per_page).order('id desc')
 
 
     respond_to do |format|

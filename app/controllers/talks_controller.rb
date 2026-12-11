@@ -22,12 +22,12 @@ class TalksController < ApplicationController
       end
     end
 
-    params[:per_page] = 12 unless params[:per_page].present?
+    @per_page = PER_PAGE_OPTIONS.include?(params[:per_page].to_i) ? params[:per_page].to_i : DEFAULT_PER_PAGE
 
     condition = { enable: true }
 
     @talk_count = Talk.where(condition).count
-    @talks = Talk.where(condition).page(params[:page]).per(params[:per_page]).order('id desc')
+    @talks = Talk.where(condition).page(params[:page]).per(@per_page).order('id desc')
 
 
     respond_to do |format|

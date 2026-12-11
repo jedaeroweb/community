@@ -3,8 +3,9 @@
     <% @blogs.each do |blog| %>
       <%=render 'index_media',blog: blog %>
     <% end %>
-    <div class="col-12">
+    <div class="col-12 pagination-bar">
       <%= paginate @blogs %>
+      <%= render 'shared/per_page', url: blogs_path %>
     </div>
   <% else %>
     <div class="blog col-12">

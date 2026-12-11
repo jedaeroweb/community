@@ -3,8 +3,9 @@
     <% @questions.each do |question| %>
       <%=render 'index_media',question: question %>
     <% end %>
-    <div class="col-12">
+    <div class="col-12 pagination-bar">
       <%= paginate @questions %>
+      <%= render 'shared/per_page', url: questions_path %>
     </div>
   <% else %>
     <div class="question col-12">

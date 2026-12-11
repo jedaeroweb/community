@@ -11,7 +11,7 @@
         <%= render "users/user_info", article: @question %>
       </div>
       <div class="sl_content_main">
-        <div class="sl_content_text"><%=simple_format @question.content.to_s %></div>
+        <div class="sl_content_text"><%=render_rich_content(@question.content) %></div>
         <div class="vote">
           <% if user_signed_in? %>
             <%= link_to like_question_path(@question), method: :put do %>
@@ -31,7 +31,7 @@
       <% @answers.each do |answer| %>
         <article class="answer media">
           <div>
-          <%=simple_format answer.content.to_s %>
+          <%=render_rich_content(answer.content) %>
           </div>
         </article>
       <% end %>

@@ -1,4 +1,9 @@
 class ApplicationController < ActionController::Base
+  PER_PAGE_OPTIONS = [6, 12, 18, 24, 32].freeze
+  DEFAULT_PER_PAGE = 12
+  # 페이지당 개수 선택을 제공하는 게시판
+  PER_PAGE_SELECTABLE_CONTROLLERS = %w[blogs talks questions].freeze
+
   layout :layout
 
   before_action :normalize_seo_query_params
@@ -89,6 +94,15 @@ class ApplicationController < ActionController::Base
       changed = true
     end
 
+    # 페이지당 개수: 기본값(12)이나 허용되지 않은 값이면 제거 (중복 URL 방지)
+    if PER_PAGE_SELECTABLE_CONTROLLERS.include?(controller_name) && clean.key?("per_page")
+      per_page = clean["per_page"].to_s
+      unless PER_PAGE_OPTIONS.map(&:to_s).include?(per_page) && per_page.to_i != DEFAULT_PER_PAGE
+        clean.delete("per_page")
+        changed = true
+      end
+    end
+
     return unless changed
 
     uri = URI.parse(request.path)
@@ -111,9 +125,13 @@ class ApplicationController < ActionController::Base
       return true if tag.taggings_count.to_i < 5
     end
 
-    filter_keys = %w[list_type category locale tag tags search search_type search_detail keyword order direction view tab page per_page utf8]
+    # page는 제외: page 2 이상은 자기 자신을 canonical로 가지는 색인 대상 페이지
+    filter_keys = %w[list_type category locale tag tags search search_type search_detail keyword order direction view tab per_page utf8]
 
-    (params.keys.map(&:to_s) & filter_keys).any?
+    # params가 아닌 실제 URL 쿼리만 검사:
+    # 컨트롤러가 기본값으로 넣는 params[:per_page], 경로 파라미터(tags/:tag) 때문에
+    # 모든 목록 페이지가 noindex 되는 것을 방지
+    (request.query_parameters.keys.map(&:to_s) & filter_keys).any?
   end
 
   # canonical에는 locale(비기본 언어만) + page(2 이상만)만 허용
@@ -121,8 +139,9 @@ class ApplicationController < ActionController::Base
   def canonical_url_for_current_page
     allowed = {}
 
+    # per_page가 다르면 같은 page 번호라도 내용이 달라지므로, 그때는 목록 첫 페이지를 canonical로
     page = params[:page].to_i
-    allowed[:page] = page if page > 1
+    allowed[:page] = page if page > 1 && request.query_parameters["per_page"].blank?
 
     locale = params[:locale].presence&.to_s
     if locale.present? && locale != I18n.default_locale.to_s

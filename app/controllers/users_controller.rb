@@ -20,8 +20,6 @@ class UsersController < ApplicationController
   def show
     @user = User.find(params[:id])
 
-    params[:per_page] = 12 unless params[:per_page].present?
-
     condition = { user_id: @user,enable: true }
   end
 

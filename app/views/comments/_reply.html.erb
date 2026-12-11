@@ -21,10 +21,12 @@
             <%= f.hidden_field :commentable_type, value: new_comment.commentable_type %>
             <%= f.hidden_field :comment_id, value: comment.id %>
             <div class="field form-group">
-              <%= f.text_area :body, class: 'form-control' %>
+              <%= f.text_area :body, class: 'form-control', rows: 3, placeholder: '답댓글을 입력하세요', required: true %>
             </div>
-            <div class="field form-group" style="margin-bottom: 60px">
-              <%= submit_tag "답댓글 작성", style: "float: right;" %>
+            <div class="comment-form-actions">
+              <%= button_tag type: 'submit', class: 'btn btn-outline-primary btn-sm btn-comment-submit' do %>
+                <span>답댓글 작성</span>
+              <% end %>
             </div>
           <% end %>
         </div>
