@@ -1,6 +1,6 @@
 Rails.application.routes.draw do
   root 'home#index'
-  get 'feed',:to=>'home#feed'
+  get 'feed',:to=>'home#feed', defaults: { format: 'rss' }
   resources :comments, only: [:create, :destroy]
 
   resources :blogs do
@@ -26,8 +26,8 @@ Rails.application.routes.draw do
 
   resources :questions do
     member do
-      put 'like', to: 'talks#upvote'
-      put 'dislike', to: 'talks#downvote'
+      put 'like', to: 'questions#upvote'
+      put 'dislike', to: 'questions#downvote'
     end
     resources :answers
   end

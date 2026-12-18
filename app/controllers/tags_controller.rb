@@ -21,13 +21,19 @@ class TagsController < ApplicationController
       end
 
 
-      @talk_count  =  Talk.tagged_with(params[:tag]).count
-      @talks = Talk.tagged_with(params[:tag]).page(params[:page]).per(params[:per_page].presence || 12)
+      @title = "##{params[:tag]}"
+      @meta_description = t('seo.tag_description', tag: params[:tag])
+
+      talks = Talk.where(enable: true).tagged_with(params[:tag])
+      @talk_count = talks.count
+      @talks = talks.order(id: :desc).page(params[:page]).per(params[:per_page].presence || 12)
       # @blogs = Blog.tagged_with(params[:tag]).page(params[:page]).per(15)
       #@blog_categories=BlogCategory.where(:leaf=>true).where(:enable=>true)
     else
       @talk_count=0
     end
+
+    @seo_noindex = true if @talk_count < MIN_TALKS_FOR_TAG_INDEX
   end
 
   def default_render

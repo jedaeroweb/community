@@ -54,7 +54,7 @@ class QuestionsController < ApplicationController
       @question_category = QuestionCategory.find(params[:category])
     end
 
-    @title = @question.title
+    set_article_meta(@question, image: @question.question_picture&.picture&.url)
     @answers = Answer.where({question_id: @question})
   end
 
@@ -107,6 +107,24 @@ class QuestionsController < ApplicationController
     respond_to do |format|
       format.html { redirect_to questions_url, notice: 'question was successfully destroyed.' }
       format.json { head :no_content }
+    end
+  end
+
+  def upvote
+    @question.liked_by current_user
+
+    respond_to do |format|
+      format.html { redirect_to question_path(@question), notice: t(:message_success_recommend) }
+      format.json { render json: { vote_up: @question.cached_votes_up } }
+    end
+  end
+
+  def downvote
+    @question.downvote_from current_user
+
+    respond_to do |format|
+      format.html { redirect_to question_path(@question), notice: t(:message_success_recommend) }
+      format.json { render json: { vote_down: @question.cached_votes_down } }
     end
   end
 

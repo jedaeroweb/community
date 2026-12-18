@@ -13,10 +13,6 @@ class GalleriesController < ApplicationController
       @gallery = @galleries[0]
     end
 
-    if @gallery
-      @title = @gallery.title
-      @meta_description = @gallery.content.to_s
-    end
 
     respond_to do |format|
       format.html # index.html.erb
@@ -29,10 +25,7 @@ class GalleriesController < ApplicationController
   def show
     @galleries = Gallery.where(enable: true).order(:id => 'desc').page(params[:page]).per(30)
 
-    if @gallery
-      @title = @gallery.title
-      @meta_description = @gallery.content
-    end
+    set_article_meta(@gallery, image: @gallery.photo.url)
   end
 
   # GET /galleries/new

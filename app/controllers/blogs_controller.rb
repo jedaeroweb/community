@@ -51,13 +51,11 @@ class BlogsController < ApplicationController
   # GET /blogs/1.json
   def show
     @comment  = Comment.build_from(@blog, current_user, "")
-    @title=@blog.title
+    set_article_meta(@blog, image: @blog.blog_picture&.picture&.url)
 
     if params[:category]
       @blog_category = BlogCategory.find(params[:category])
     end
-
-    set_meta_tags canonical: blog_url(@blog)
 
     respond_to do |format|
       format.html # show.html.erb

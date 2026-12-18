@@ -15,6 +15,7 @@ class NoticesController < ApplicationController
   # GET /notices/1
   # GET /notices/1.json
   def show
+    set_article_meta(@notice, image: @notice.notice_picture&.picture&.url)
     @comment  = Comment.build_from(@notice, current_user, "")
   end
 

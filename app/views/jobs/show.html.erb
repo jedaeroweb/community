@@ -2,7 +2,7 @@
   <div class="row">
     <article class="col-12">
       <div class="sl_content_header">
-        <h3><%= @job.title %></h3>
+        <h1><%= @job.title %></h1>
         <p class="text-end"><%= t(:created_at, scope: [:activerecord, :attributes, :notice]) %> : <%= I18n.l @job.created_at.to_date, :format => :long %></p>
       </div>
       <div class="sl_content_main">
@@ -16,3 +16,6 @@
     </div>
   </div>
 </div>
+<% content_for :json_ld do %>
+  <%= json_ld_script(breadcrumb_json_ld(@job)) %>
+<% end %>

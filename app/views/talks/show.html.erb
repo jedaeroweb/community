@@ -2,7 +2,7 @@
   <div class="row">
     <article class="col-12 mb-3">
       <div class="sl_content_header" data-controller="user-layer">
-        <h3><%= @talk.title %></h3>
+        <h1><%= @talk.title %></h1>
         <p class="text-end">
           <span data-action="click->user-layer#toggle"
           style="cursor:pointer"><%= t(:user_id, scope: [:activerecord, :attributes, :blog]) %> : <%=display_user_photo(@talk.user) %>&nbsp;&nbsp;<%= @talk.user.name.truncate_bytes(16) %></span>
@@ -33,11 +33,11 @@
       <% end %>
 
       <% if @related_talks.present? %>
-        <h3>관련 글</h3>
+        <h2>관련 글</h2>
         <ul>
-          <% @related_talks.each do |blog| %>
+          <% @related_talks.each do |talk| %>
             <li>
-              <%= link_to blog.title, blog_path(blog) %>
+              <%= link_to talk.title, talk_path(talk) %>
             </li>
           <% end %>
         </ul>
@@ -66,7 +66,6 @@
   </div>
 </div>
 <% content_for :json_ld do %>
-  <script type="application/ld+json">
-    <%= raw(JSON.pretty_generate(article_json_ld(@talk))) %>
-  </script>
+  <%= json_ld_script(article_json_ld(@talk)) %>
+  <%= json_ld_script(breadcrumb_json_ld(@talk)) %>
 <% end %>

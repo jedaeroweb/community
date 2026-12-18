@@ -17,12 +17,12 @@
     <% end %>
     <div class="col-12">
       <ul class="type-selector">
-        <li><%=link_to url_for(list_type: 'list') do %><span class="material-icons">view_list</span><% end %></li>
-        <li><%=link_to url_for(list_type: 'module') do %><span class="material-icons">view_module</span><% end %></li>
+        <li><%=link_to url_for(list_type: 'list'), rel: 'nofollow', 'aria-label': '목록형으로 보기' do %><span class="material-icons">view_list</span><% end %></li>
+        <li><%=link_to url_for(list_type: 'module'), rel: 'nofollow', 'aria-label': '카드형으로 보기' do %><span class="material-icons">view_module</span><% end %></li>
       </ul>
     </div>
     <div class="col-12">
-      <h2 class="float-start hidden-title"><%= t(:question,scope: [:activerecord,:models]) %></h2>
+      <h1 class="list-title float-start hidden-title"><%= t(:question,scope: [:activerecord,:models]) %></h1>
       <div class="float-end">
         <p class="summary text-end">
           <span id="list_count" style="display:none"><%= @question_count %></span>
@@ -34,7 +34,5 @@
   <%=render render_templete %>
 </div>
 <% content_for :json_ld do %>
-  <script type="application/ld+json">
-    <%= raw(JSON.pretty_generate(qa_page_jsonld(@questions))) %>
-  </script>
+  <%= json_ld_script(item_list_json_ld(@questions)) %>
 <% end %>

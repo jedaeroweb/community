@@ -112,7 +112,7 @@ input {vertical-align:middle}
 fieldset {border:none}
 legend {display:none}
 
-h1 {font-size :160%}
+h1, .site-title {font-size :160%}
 h2 {font-size :130%}
 h3 {font-size :120%}
 h4,h5,h6 {font-size : 110%}
@@ -142,7 +142,8 @@ mark, rp, rt, ruby, summary, time {display:inline;}
 
 .table thead th {background-color:$header_light_background }
 .table th, .table td {border-color: $header_light_background;padding:15px}
-.sl_content_header h3 {padding:0.7em;background-color:$header_light_background;color:$header_light_default_color}
+.sl_content_header h1 {font-size:120%;text-align:left}
+.sl_content_header h1,.sl_content_header h3 {padding:0.7em;background-color:$header_light_background;color:$header_light_default_color}
 .sl_content_header p {margin-bottom:0;padding:0.7em}
 .sl_content_main {padding:1rem 2rem}
 
@@ -183,6 +184,12 @@ mark, rp, rt, ruby, summary, time {display:inline;}
 .section-header {position:relative;margin-top:1.5rem;padding-top:1rem;margin-bottom:1rem}
 .section-header h2,.section-header h3 {font-weight:bold;padding-bottom:0.5em;border-bottom:1px solid $border-color}
 .hidden-title {text-indent: -9999px}
+.list-title {font-size:130%;text-align:left}
+.gallery-title {display:inline;font-size:inherit;font-weight:inherit;line-height:inherit}
+.site-title {margin-bottom:.5rem;font-weight:500;line-height:1.2}
+@media (max-width: 991px) {
+  .mobile-hidden-title {position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+}
 
 .sub-nav {position:relative;margin-top:15px}
 
@@ -296,8 +303,7 @@ article.talk .media,article.question .media {min-height:13em}
 
 @media (min-width: 992px) {
   header {height: 5em;margin-bottom:2em}
-  header h1 {display:flex;height:100%;margin-top:0;}
-  header h1 {display:flex;align-items: center;}
+  header .site-title {display:flex;align-items:center;height:100%;margin-top:0}
   header .row {height:100%;}
   header nav {display:flex;height:100%;align-items: end;justify-content: end }
   #top-menu .material-icons {font-size:16px;vertical-align:middle}
@@ -316,8 +322,8 @@ article.talk .media,article.question .media {min-height:13em}
 }
 
 @media (max-width: 1499px) {
-  h1 {text-align:center}
-  h1 a {display:block;width:100%;}
+  h1, .site-title {text-align:center}
+  h1 a, .site-title a {display:block;width:100%;}
   header nav li a {font-size:16px}
   .sub-main {;margin-bottom:1em}
 }

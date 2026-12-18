@@ -2,7 +2,7 @@
   <div class="row">
     <article class="col-12 mb-3">
       <div class="sl_content_header">
-        <h3><%= @blog.title %></h3>
+        <h1><%= @blog.title %></h1>
         <p class="text-end"><%= t(:created_at, scope: [:activerecord, :attributes, :blog]) %> : <%= I18n.l @blog.created_at.to_date, :format => :long %></p>
       </div>
       <div class="sl_content_main">
@@ -44,7 +44,6 @@
   </div>
 </div>
 <% content_for :json_ld do %>
-  <script type="application/ld+json">
-    <%= raw(JSON.pretty_generate(json_ld_for_blog(@blog))) %>
-  </script>
+  <%= json_ld_script(json_ld_for_blog(@blog)) %>
+  <%= json_ld_script(breadcrumb_json_ld(@blog)) %>
 <% end %>

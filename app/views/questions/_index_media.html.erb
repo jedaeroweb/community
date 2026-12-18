@@ -3,7 +3,7 @@
     <div class="col-12">
       <% unless question.question_pictures_count.zero? %>
         <figure class="figure">
-          <%= image_tag question.question_picture.picture.medium_thumb.url, width:200, height:200,class: 'figure-img img-fluid rounded'  %>
+          <%= image_tag question.question_picture.picture.medium_thumb.url, alt: question.title, loading: 'lazy', width:200, height:200,class: 'figure-img img-fluid rounded'  %>
         </figure>
       <% end %>
     </div>

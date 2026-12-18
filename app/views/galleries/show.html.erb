@@ -3,7 +3,6 @@
   <%= render 'gallery', galleries: @galleries,gallery: @gallery,gallery_category_id: @gallery_category_id %>
 </div>
 <% content_for :json_ld do %>
-  <script type="application/ld+json">
-    <%= raw(JSON.pretty_generate(json_ld_for_gallery(@gallery))) %>
-  </script>
+  <%= json_ld_script(json_ld_for_gallery(@gallery)) %>
+  <%= json_ld_script(breadcrumb_json_ld(@gallery)) %>
 <% end %>

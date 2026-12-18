@@ -2,5 +2,15 @@
 
 User-agent: *
 Allow: /
+Disallow: /admin
+Disallow: /blogs/new
+Disallow: /questions/new
+Disallow: /talks/new
+Disallow: /markets/new
+Disallow: /jobs/new
+Disallow: /galleries/new
+Disallow: /*/edit$
+Disallow: /*/like$
+Disallow: /*/dislike$
 
 Sitemap: https://community.jedaeroweb.co.kr/sitemap.xml.gz

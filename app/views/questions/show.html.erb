@@ -2,7 +2,7 @@
   <div class="row">
     <article class="col-12 mb-3">
       <div class="sl_content_header" data-controller="user-layer">
-        <h3><%= @question.title %></h3>
+        <h1><%= @question.title %></h1>
         <p class="text-end">
           <span data-action="click->user-layer#toggle"
                 style="cursor:pointer"><%= t(:user_id, scope: [:activerecord, :attributes, :blog]) %> : <%=display_user_photo(@question.user) %>&nbsp;&nbsp;<%= @question.user.name.truncate_bytes(16) %></span>
@@ -29,7 +29,7 @@
     </article>
     <div class="answers">
       <% @answers.each do |answer| %>
-        <article class="answer media">
+        <article class="answer media" id="answer-<%= answer.id %>">
           <div>
           <%=render_rich_content(answer.content) %>
           </div>
@@ -50,7 +50,6 @@
   </div>
 </div>
 <% content_for :json_ld do %>
-  <script type="application/ld+json">
-    <%= raw(JSON.pretty_generate(qa_page_jsonld(@question))) %>
-  </script>
+  <%= json_ld_script(qa_page_jsonld(@question)) %>
+  <%= json_ld_script(breadcrumb_json_ld(@question)) %>
 <% end %>

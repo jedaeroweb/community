@@ -130,7 +130,7 @@ module ApplicationHelper
 
   def display_user_photo(current_user)
     if current_user.user_pictures.present?
-      return image_tag(current_user.user_pictures[0].picture.tiny_thumb.url, { height: 30,width: 30,class: 'rounded-circle d-none d-lg-inline-block'})
+      return image_tag(current_user.user_pictures[0].picture.tiny_thumb.url, { alt: current_user.name, height: 30,width: 30,class: 'rounded-circle d-none d-lg-inline-block'})
      else
        return raw('<i class="material-icons">person</i>');
      end
@@ -138,7 +138,7 @@ module ApplicationHelper
 
   def display_company_photo(current_company)
     if current_company.company_pictures.present?
-      return image_tag(current_company.company_pictures[0].picture.tiny_thumb.url, { height: 30,width: 30,class: 'rounded-circle d-none d-lg-inline-block'})
+      return image_tag(current_company.company_pictures[0].picture.tiny_thumb.url, { alt: current_company.title, height: 30,width: 30,class: 'rounded-circle d-none d-lg-inline-block'})
     else
       return raw('<i class="material-icons">company</i>');
     end

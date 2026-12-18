@@ -40,11 +40,12 @@ class TalksController < ApplicationController
   # GET /talks/1.json
   def show
     @comment  = Comment.build_from(@talk, current_user, "")
-    @title=@talk.title
+    set_article_meta(@talk, image: @talk.talk_pictures.first&.picture&.url)
 
     @related_talks = Talk.joins(:tags)
                          .where(tags: { id: @talk.tags.ids })
                          .where.not(id: @talk.id)
+                         .where(enable: true)
                          .distinct
                          .limit(5)
 

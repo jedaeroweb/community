@@ -1,4 +1,52 @@
 module JsonLdHelper
+  # </script> 등이 포함된 사용자 입력이 스크립트를 깨거나 주입되지 않도록 이스케이프해서 출력
+  def json_ld_script(data)
+    content_tag(:script, raw(json_escape(data.to_json)), type: 'application/ld+json')
+  end
+
+  def json_ld_publisher
+    {
+      "@type": "Organization",
+      "name": t(:service_name),
+      "url": root_url,
+      "logo": {
+        "@type": "ImageObject",
+        "url": "#{request.base_url}/android-chrome-512x512.png"
+      }
+    }
+  end
+
+  def json_ld_author(user)
+    { "@type": "Person", "name": user&.name || "익명", "url": user&.url.presence }.compact
+  end
+
+  # 홈 > 게시판 > 글
+  def breadcrumb_json_ld(record)
+    crumbs = [
+      [t(:service_name), root_url],
+      [record.model_name.human, polymorphic_url(record.class)],
+      [record.title, polymorphic_url(record)]
+    ]
+
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      "itemListElement": crumbs.each.with_index(1).map do |(name, url), position|
+        { "@type": "ListItem", "position": position, "name": name, "item": url }
+      end
+    }
+  end
+
+  def item_list_json_ld(records)
+    {
+      "@context": "https://schema.org",
+      "@type": "ItemList",
+      "itemListElement": records.each.with_index(1).map do |record, position|
+        { "@type": "ListItem", "position": position, "name": record.title, "url": polymorphic_url(record) }
+      end
+    }
+  end
+
   def json_ld_tag(type='website', options: {})
     data = case type.to_s
            when "organization"
@@ -38,15 +86,9 @@ module JsonLdHelper
                "@context": "https://schema.org",
                "@type": "WebSite",
                "url": root_url,
-               "name": options[:name] || Rails.application.class.module_parent_name,
+               "name": options[:name] || t(:service_name),
                "description":  I18n.t(:meta_description, default: "jedaeroweb.co.kr's good site"),
-               "publisher": {
-                 "@type": "Organization",
-                 "name":  options[:org_name] || 'Jedaeroweb',
-                 "logo": {
-                   "@type": "ImageObject",
-                 }
-               }
+               "publisher": json_ld_publisher
              }
            end
 
@@ -62,24 +104,14 @@ module JsonLdHelper
         "@id": blog_url(post)
       },
       "headline": post.title,
-      "description": post.description || truncate(strip_tags(post.content), length: 160),
-      "image": post.blog_picture ? sl_get_thumb(post.blog_picture.picture.to_s,'medium') : '-',
-      "author": {
-        "@type": "Person",
-        "name": post.user&.name || "익명",
-        "url": post.try(:user)&.url
-      }.compact,
-      "publisher": {
-        "@type": "Organization",
-        "name": "My Blog",
-        "logo": {
-          "@type": "ImageObject",
-        }
-      },
-      "genre": post.blog_category.title || "블로그",
+      "description": controller.send(:seo_excerpt, post.description.presence || post.content),
+      "image": controller.send(:seo_absolute_url, post.blog_picture&.picture&.url),
+      "author": json_ld_author(post.user),
+      "publisher": json_ld_publisher,
+      "genre": post.blog_category.title,
       "datePublished": post.created_at.iso8601,
       "dateModified": post.updated_at.iso8601
-    }
+    }.compact
   end
 
   def json_ld_for_gallery(gallery)
@@ -90,9 +122,9 @@ module JsonLdHelper
       "url": gallery_url(gallery),
       "image": {
           "@type": "ImageObject",
-          "url": gallery.photo.url,
+          "url": controller.send(:seo_absolute_url, gallery.photo.url),
           "caption": gallery.title,
-          "thumbnail": sl_get_thumb(gallery.photo.to_s,'medium')
+          "thumbnailUrl": controller.send(:seo_absolute_url, sl_get_thumb(gallery.photo.to_s,'medium'))
         },
       "datePublished": gallery.created_at.iso8601,
       "dateModified": gallery.updated_at.iso8601
@@ -137,12 +169,9 @@ module JsonLdHelper
       "@context": "https://schema.org",
       "@type": "Article",
       "headline": record.try(:title) || record.try(:name),
-      "description": truncate(strip_tags(record.try(:content) || ""), length: 150),
-      "author": {
-        "@type": "Person",
-        "name": record.try(:user)&.try(:name),
-        "url": record.try(:user)&.url
-      }.compact,
+      "description": controller.send(:seo_excerpt, record.content),
+      "author": record.respond_to?(:user) ? json_ld_author(record.user) : json_ld_publisher,
+      "publisher": json_ld_publisher,
       "datePublished": record.created_at.iso8601,
       "dateModified": record.updated_at.iso8601,
       "mainEntityOfPage": {
@@ -153,68 +182,44 @@ module JsonLdHelper
   end
 
 
-  def qa_page_jsonld(obj)
-    entities =
-      if obj.is_a?(ActiveRecord::Relation) || obj.is_a?(Array)
-        obj.map { |q| build_question_entity(q) }
-      else
-        [build_question_entity(obj)]
-      end
-
+  def qa_page_jsonld(question)
     {
       "@context": "https://schema.org",
       "@type": "QAPage",
-      "mainEntity": entities
+      "mainEntity": build_question_entity(question)
     }
   end
 
   private
 
   def build_question_entity(question)
-    answers  = question.answers
-    accepted = answers.find_by(accepted: true)
-    others   = accepted ? answers.where.not(id: accepted.id) : answers
-
-    # 질문/답변 텍스트를 순수 문자열로
-    question_text = if question.respond_to?(:content) && question.content.respond_to?(:to_plain_text)
-                      question.content.to_plain_text.squish
-                    else
-                      strip_tags(question.content.to_s).squish
-                    end
+    accepted, others = question.answers.includes(:user, :rich_text_content).partition(&:accepted)
 
     entity = {
       "@type": "Question",
       "name": question.title.to_s.squish,
-      "text": question_text,
-      "answerCount": answers.size
+      "text": question.content.to_plain_text.squish,
+      "answerCount": accepted.size + others.size,
+      "upvoteCount": question.cached_votes_up.to_i,
+      "datePublished": question.created_at.iso8601,
+      "author": json_ld_author(question.user)
     }
 
-    if accepted.present?
-      accepted_text = if accepted.content.respond_to?(:to_plain_text)
-                        accepted.content.to_plain_text.squish
-                      else
-                        strip_tags(accepted.content.to_s).squish
-                      end
+    entity["acceptedAnswer"] = build_answer_entity(question, accepted.first) if accepted.any?
 
-      entity["acceptedAnswer"] = {
-        "@type": "Answer",
-        "text": accepted_text
-      }
-    end
-
-    if others.any?
-      entity["suggestedAnswer"] = others.map do |answer|
-        answer_text = if answer.content.respond_to?(:to_plain_text)
-                        answer.content.to_plain_text.squish
-                      else
-                        strip_tags(answer.content.to_s).squish
-                      end
-        { "@type": "Answer", "text": answer_text }
-      end
-    end
+    suggested = accepted.drop(1) + others
+    entity["suggestedAnswer"] = suggested.map { |answer| build_answer_entity(question, answer) } if suggested.any?
 
     entity
   end
 
-
+  def build_answer_entity(question, answer)
+    {
+      "@type": "Answer",
+      "text": answer.content.to_plain_text.squish,
+      "url": "#{question_url(question)}#answer-#{answer.id}",
+      "datePublished": answer.created_at.iso8601,
+      "author": json_ld_author(answer.user)
+    }
+  end
 end

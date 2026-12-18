@@ -4,7 +4,7 @@
       <% if blog.blog_picture.present? %>
         <%= link_to blog_path(blog,{:category=>@blog_category,:page=>params[:page]}) do %>
           <figure class="figure">
-            <%= image_tag blog.blog_picture.picture.medium_thumb.url,width:300,height:300,class:  'figure-img img-fluid rounded'  %>
+            <%= image_tag blog.blog_picture.picture.medium_thumb.url,alt: blog.title,loading: 'lazy',width:300,height:300,class:  'figure-img img-fluid rounded'  %>
           </figure>
         <% end %>
       <% end %>

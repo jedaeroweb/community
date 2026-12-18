@@ -33,7 +33,7 @@
               <td class="text-end">
                 <% if blog.blog_picture.present? %>
                   <figure class="figure">
-                    <%= image_tag blog.blog_picture.picture.small_thumb.url, width:50, height:50,class: 'figure-img img-fluid rounded'  %>
+                    <%= image_tag blog.blog_picture.picture.small_thumb.url, alt: blog.title, loading: 'lazy', width:50, height:50,class: 'figure-img img-fluid rounded'  %>
                   </figure>
                   <% else %>
                 -

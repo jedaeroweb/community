@@ -1,5 +1,5 @@
 class Users::PasswordsController < Devise::PasswordsController
-  layout 'user'
+  layout 'user/login'
 
   def initialize(*params)
     super(*params)

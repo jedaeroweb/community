@@ -16,7 +16,7 @@ class JobsController < ApplicationController
   # GET /notices/1
   # GET /notices/1.json
   def show
-    @title = @job.title
+    set_article_meta(@job)
   end
 
   # GET /talks/new

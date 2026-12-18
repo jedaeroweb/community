@@ -7,7 +7,7 @@
       </div>
       <div class="sl_content_main">
         <div class="sl_content_text">
-          <% unless @user.user_pictures_count.zero? %><%=image_tag @user.user_pictures[0].picture.small_thumb.url,class: "rounded-circle" %>&nbsp;&nbsp;<% end %>
+          <% unless @user.user_pictures_count.zero? %><%=image_tag @user.user_pictures[0].picture.small_thumb.url,alt: @user.name,class: "rounded-circle" %>&nbsp;&nbsp;<% end %>
 
         </div>
       </div>
