@@ -1,6 +1,6 @@
 class TalksController < ApplicationController
-  #impressionist :actions => [:show]
-  before_action :authenticate_user!, :except => [:index,:show]
+  include RecordsImpressions
+  before_action :require_authentication, :except => [:index,:show]
   before_action :set_talk, only: [:show, :edit, :update, :destroy, :upvote, :downvote]
 
   # GET /talks

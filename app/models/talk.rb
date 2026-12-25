@@ -1,5 +1,5 @@
 class Talk < ApplicationRecord
-  is_impressionable
+  include Impressionable
   acts_as_taggable
   acts_as_commentable
   acts_as_votable

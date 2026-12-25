@@ -9,7 +9,10 @@ export default class extends Controller {
         if (checkbox) checkbox.checked = false
     }
 
-    toggle() {
+    toggle(event) {
+        // href="#" 링크를 Turbo 가 페이지 이동으로 처리해 화면이 초기화되는 것을 막는다
+        event.preventDefault()
+
         this.noSnsLoginTarget.classList.remove('d-none')
         this.snsLoginTarget.classList.add('d-none')
         this.noSnsIdParentTarget.classList.add('d-none')

@@ -1,4 +1,18 @@
 module ApplicationHelper
+  # Lucide 아이콘 (MIT). 필요한 것만 인라인 SVG로 둔다.
+  LUCIDE_ICONS = {
+    sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>',
+    moon: '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
+    mail: '<rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>'
+  }.freeze
+
+  def lucide_icon(name, size: 18, css: nil)
+    tag.svg(LUCIDE_ICONS.fetch(name).html_safe,
+            xmlns: 'http://www.w3.org/2000/svg', width: size, height: size, viewBox: '0 0 24 24',
+            fill: 'none', stroke: 'currentColor', 'stroke-width': 2, 'stroke-linecap': 'round',
+            'stroke-linejoin': 'round', class: ['lucide-icon', css].compact.join(' '), 'aria-hidden': true)
+  end
+
   # 리치텍스트(Trix) 본문 출력
   # - 에디터로 작성된 HTML 본문(이미지 첨부 포함)은 ActionText 렌더링 그대로 출력
   # - 예전 평문 본문은 줄바꿈 유지를 위해 simple_format 으로 출력

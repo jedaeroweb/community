@@ -77,6 +77,9 @@ Rails.application.configure do
 
   config.action_mailer.perform_caching = false
 
+  # 메일 본문 링크의 호스트
+  config.action_mailer.default_url_options = { host: "community.jedaeroweb.co.kr", protocol: "https" }
+
   # Ignore bad email addresses and do not raise email delivery errors.
   # Set this to true and configure the email server for immediate delivery to raise delivery errors.
   # config.action_mailer.raise_delivery_errors = false

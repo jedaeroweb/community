@@ -1,39 +1,24 @@
-<footer>
-  <div class="container">
-    <div class="row">
-      <address class="col-12 col-lg-9 text-center text-md-center">
-        <a href="https://www.jedaeroweb.co.kr" target="_blank"><%=t(:jedearoweb) %></a><br class="d-block d-md-none" />
-        &nbsp;&nbsp; CopyLeft. 2020, jedaeroweb. All wrongs reserved.</address>
-      <div class="col-12 col-lg-3 dropdown d-flex justify-content-end">
-          <%= link_to '#', { class: 'dropdown-toggle d-flex align-items-center gap-2',
-                             role: "button",
-                             'data-bs-toggle': "dropdown",
-                             'aria-expanded': "false" } do %>
-            <span><%=t(:theme) %></span>
-            <span class="current-theme-icon"></span>
-          <% end %>
-          <ul class="dropdown-menu">
-            <li>
-              <button class="dropdown-item d-flex align-items-center gap-2" data-bs-theme-value="light">
-                <span class="icon">☀️</span>
-                <%=t(:light) %>
-              </button>
-            </li>
-            <li>
-              <button class="dropdown-item d-flex align-items-center gap-2" data-bs-theme-value="dark">
-                <span class="icon">🌙</span>
-                <%=t(:dark) %>
-              </button>
-            </li>
-            <li>
-              <button class="dropdown-item d-flex align-items-center gap-2" data-bs-theme-value="auto">
-                <span class="icon">🌓</span>
-                <%=t(:auto) %>
-              </button>
-            </li>
-          </ul>
-      </div>
+<footer class="site-footer">
+  <div class="container site-footer-inner">
+    <%# 왼쪽: 테마 %>
+    <div class="site-footer-controls">
+      <%= render 'layouts/theme_toggle' %>
+    </div>
+
+    <%# 오른쪽: 사업자 정보 %>
+    <div class="site-footer-info">
+      <address>
+        <%= link_to t(:jedearoweb), 'https://www.jedaeroweb.co.kr', class: 'site-footer-brand', target: '_blank', rel: 'noopener' %>
+        <span class="sep" aria-hidden="true">|</span>
+        <span><%= t('footer.business_number_label') %> <%= t('footer.business_number') %></span>
+        <span class="sep" aria-hidden="true">|</span>
+        <span class="d-none d-lg-inline"><%= t(:email) %> <%= mail_to t(:email_webmaster) %></span>
+        <%# 좁은 화면에서는 아이콘만 두고 주소는 툴팁으로 보여준다 %>
+        <% email_label = "#{t(:email)} #{t(:email_webmaster)}" %>
+        <%= mail_to t(:email_webmaster), class: 'site-footer-mail d-lg-none', title: email_label, 'aria-label': email_label do %><%= lucide_icon(:mail) %><% end %>
+        <br>
+        <small><%= t('footer.copyright') %></small>
+      </address>
     </div>
   </div>
 </footer>
-

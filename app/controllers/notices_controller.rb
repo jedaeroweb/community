@@ -1,5 +1,5 @@
 class NoticesController < ApplicationController
-  #impressionist :actions => [:show]
+  include RecordsImpressions
   before_action :set_notice, only: [:show]
 
   # GET /notices

@@ -31,7 +31,7 @@
             <% @markets.each do |market| %>
               <tr data-action="click->click-redirect#rowClick">
                 <td><%= link_to market.title, market, data: { action: "click->click-redirect#rowLink"}  %></td>
-                <td class="text-end"><%= market.impressionist_count(:filter => :ip_address) %></td>
+                <td class="text-end"><%= market.view_count %></td>
                 <td class="text-end text-secondary d-none d-lg-table-cell"><%= time_ago_in_words market.created_at.to_date %></td>
               </tr>
             <% end %>

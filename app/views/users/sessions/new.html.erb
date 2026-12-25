@@ -8,15 +8,14 @@
       </div>
       <div class="d-none mt-2" data-login-target="noSnsLogin">
         <h2><%= t(:service_name) %> <%= t(:login_title) %></h2>
-        <%= form_for(resource, :as => resource_name, :url => session_path(resource_name), :html => { :class => "form-horizontal", :id => "sl_login_form", :role => "form" }, data: { turbo: false }) do |f| %>
-          <%= render "users/shared/error_messages", resource: resource %>
+        <%= form_with(scope: :user, url: user_session_path, class: "form-horizontal", id: "sl_login_form", role: "form") do |f| %>
           <div class="card mb-3">
             <div class="card-body p-3">
 
               <div class="form-group row mt-3">
                 <label for="sl_email" class="col-sm-2 col-form-label text-end"><%= t(:email) %></label>
                 <div class="col-sm-10">
-                  <%= f.email_field :email,id: "sl_email", :autofocus => true, :class => "form-control form-control-lg", :required => "required", :placeholder => t(:login_p_email) %>
+                  <%= f.email_field :email, value: params.dig(:user, :email), id: "sl_email", :autofocus => true, :class => "form-control form-control-lg", :required => "required", :placeholder => t(:login_p_email) %>
                 </div>
               </div>
               <div class="form-group row mt-3">
@@ -29,7 +28,7 @@
                 <div class="col-sm-offset-2 col-sm-10">
                   <%= f.check_box :remember_me, data: { action: "change->login#handleRememberMe" }
                   %>
-                  <%= f.label :remember_me %>
+                  <%= f.label :remember_me, User.human_attribute_name(:remember_me) %>
                 </div>
               </div>
             </div>

@@ -40,7 +40,7 @@
                   <%= image_tag talk.talk_pictures[0].picture.small_thumb.url, alt: talk.title, loading: 'lazy', class: 'figure-img img-fluid rounded'  %>
                 <% end %>
               </td>
-              <td class="text-end"><%= talk.impressionist_count(:filter => :ip_address) %></td>
+              <td class="text-end"><%= talk.view_count %></td>
               <td class="text-end text-secondary"><%= time_ago_in_words talk.created_at.to_date %></td>
             </tr>
           <% end %>

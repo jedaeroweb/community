@@ -1,17 +1,7 @@
 import { Controller } from "@hotwired/stimulus"
-import { Modal } from "bootstrap"
+// Bootstrap JS(드롭다운, 모바일 메뉴 등)는 여기서만 불러오므로 지우면 안 된다
+import "bootstrap"
 
 export default class extends Controller {
     static targets = ["row", "rowLink", "media"]
-
-    connect() {
-
-    }
-
-    disconnect() {
-        // 컨트롤러가 해제될 때 Fancybox 인스턴스도 정리
-        Fancybox.close()
-        Fancybox.destroy()
-    }
 }
-

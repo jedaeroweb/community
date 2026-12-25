@@ -1,4 +1,6 @@
 class Admin::AdminController < ApplicationController
+  include AdminAuthentication
+
   #load_and_authorize_resource except: [:create]
   load_and_authorize_resource
 
@@ -14,18 +16,6 @@ class Admin::AdminController < ApplicationController
 
   def current_ability
     @current_ability ||= AdminAbility.new(current_admin)
-  end
-
-  def resource_name
-    :admin
-  end
-
-  def resource
-    @resource ||= Admin.new
-  end
-
-  def devise_mapping
-    @devise_mapping ||= Devise.mappings[:admin]
   end
 
   rescue_from CanCan::AccessDenied do |_exception|

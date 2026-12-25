@@ -10,7 +10,7 @@
       <%= render 'admin/notices/nav' %>
     <% end %>
     <ul id="top-menu">
-      <% if admin_signed_in? %>
+      <% if current_admin %>
         <li id="admin-info">
             <% if current_admin.admin_picture.present? %>
               <%= image_tag(current_admin.admin_picture.picture.small_thumb.url, { :height => 50, :width => 50 }) %>

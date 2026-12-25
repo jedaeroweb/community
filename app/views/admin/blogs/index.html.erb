@@ -78,7 +78,7 @@
                   <%= t(:not_insert) %>
                 <% end %>
               </td>
-              <td class="text-end"><%= blog.impressionist_count(:filter => :ip_address) %></td>
+              <td class="text-end"><%= blog.view_count %></td>
               <td class="text-end"><%= I18n.l blog.created_at.to_date, :format => :long %></td>
               <% if can?(:update, blog) or can?(:delete, blog) %>
                 <td class="text-end">

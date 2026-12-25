@@ -13,7 +13,7 @@
       <div class="sl_content_main">
         <div class="sl_content_text"><%=render_rich_content(@talk.content) %></div>
         <div class="vote">
-          <% if user_signed_in? %>
+          <% if authenticated? %>
             <%= link_to like_talk_path(@talk), method: :put do %>
             <span class="material-icons
               <% if current_user.voted_for? @talk %> already-vote

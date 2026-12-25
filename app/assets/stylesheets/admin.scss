@@ -14,7 +14,7 @@
 @charset "utf-8";
 
 @use "bootstrap/scss/bootstrap" as *;
-@use "fancybox";
+@use "footer_controls";
 
 @font-face {
   font-family: 'Nanum Gothic';
@@ -155,11 +155,16 @@ header nav ul li ul li a {float:none; display:block;}
 
 
 /* footer */
-footer {clear:both;margin:0;text-align:left;background-color: #f1f1f1}
-footer ul {margin-bottom:0; padding:1rem;list-style: none}
-footer address {margin:0;padding:0;}
-footer a,footer a:visited {color:rgba(var(--bs-link-color-rgb),1)}
-footer a:hover {text-decoration:none;}
+// 메인 사이트 푸터(front.scss .site-footer)와 같은 모양
+.site-footer {clear:both;margin:0;font-size:14px;color:var(--bs-secondary-color);background-color:var(--bs-secondary-bg);border-top:1px solid var(--bs-border-color)}
+.site-footer .container {max-width:min(100%, 1320px)}
+.site-footer-inner {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.75rem 1rem;height:100%;padding-top:.5rem;padding-bottom:.5rem}
+.site-footer-controls {display:flex;align-items:center;gap:.75rem}
+.site-footer-info {text-align:right;line-height:1.5}
+.site-footer address {margin:0}
+.site-footer address .sep {margin:0 .5rem;opacity:.5}
+.site-footer-brand {font-weight:bold;color:var(--bs-emphasis-color)}
+.site-footer-brand:hover {color:var(--bs-link-color);text-decoration:none}
 
 .alert-success {clear:both}
 
@@ -330,18 +335,23 @@ h1, .h1, h2, .h2, h3, .h3 {
   #main-menu li.active a {background-color:  var(--bs-body-bg);color:#fff}
   #faqList dt.on a {background:#ccc}
   .page-header h1, .page-header h2 {color: var(--bs-body-color)}
-  header,footer,.jumbotron,.media,.card-body,aside article,#faqList dt a.title,.modal-body, .modal-footer,.sl_content_header,.thead-default th,.breadcrumb,.box_content, header nav,.menu_back,,#faqList dd {background-color:var(--bs-secondary-bg)}
+  header,.jumbotron,.media,.card-body,aside article,#faqList dt a.title,.modal-body, .modal-footer,.sl_content_header,.thead-default th,.breadcrumb,.box_content, header nav,.menu_back,,#faqList dd {background-color:var(--bs-secondary-bg)}
   .box_header {background: #666;border-color:var(--bs-border-color)}
   .box_header h2 {text-shadow: none;color:#ccc}
 }
 
 @include color-mode(light) {
-  footer a,footer a:visited {color:#333}
-  footer a:hover {text-decoration:none;}
-
   header a {color:#333}
   header a:visited {color:#333}
   .nav-tabs .nav-link.active, .nav-tabs .nav-item.show .nav-link,.nav-tabs {border-color:#ccc}
   .nav-tabs .nav-link.active, .nav-tabs .nav-item.show .nav-link {border-bottom-color:#f1f1f1}
   a.btn-primary,a.btn-primary:visited {color:#fff}
+}
+
+/* 푸터를 화면 아래에 붙이기 위한 여백은 푸터 높이와 같아야 한다 */
+@media (min-width: 992px) {
+  .container-fluid .site-footer {margin-left:calc(var(--bs-gutter-x) * -.5);margin-right:calc(var(--bs-gutter-x) * -.5)}
+  .site-footer {height:4rem}
+  #mom {margin-bottom:-4rem}
+  #main {padding-bottom:4rem}
 }

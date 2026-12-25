@@ -1,6 +1,6 @@
 class GalleriesController < ApplicationController
-  #impressionist :actions => [:show]
-  before_action :authenticate_user!, :except => [:index, :show]
+  include RecordsImpressions
+  before_action :require_authentication, :except => [:index, :show]
   before_action :set_gallery, only: [:show, :edit, :update, :destroy]
   # GET /galleries
   # GET /galleries.json

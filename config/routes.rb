@@ -44,15 +44,30 @@ Rails.application.routes.draw do
   get 'mypage',:to=>'users#index', as: 'mypage'
   get 'tags/:tag', to: 'tags#index', as: :tag
 
-  devise_for :users, :controllers => { :omniauth_callbacks => 'users/omniauth_callbacks', :sessions => "users/sessions", :registrations => "users/registrations", :passwords => "users/passwords" }, :path_names => { :sign_up => 'new', :sign_in => 'login', :sign_out => 'logout' }
+  # 회원 인증
+  scope 'users', module: 'users' do
+    get 'login', to: 'sessions#new', as: :new_user_session
+    post 'login', to: 'sessions#create', as: :user_session
+    delete 'logout', to: 'sessions#destroy', as: :destroy_user_session
 
-  devise_scope :user do
-    get '/login', to: 'users/sessions#new', as: :login_redirect
-    delete '/logout', to: 'users/sessions#destroy', as: :logout_redirect
+    # 소셜 로그인. 경로는 config/initializers/omniauth.rb 의 path_prefix 와 같아야 한다.
+    %w[kakao naver twitter facebook apple google_oauth2 github].each do |provider|
+      match "auth/#{provider}", to: 'omniauth_callbacks#passthru', as: "user_#{provider}_omniauth_authorize", via: [:get, :post]
+      match "auth/#{provider}/callback", to: 'omniauth_callbacks#create', as: "user_#{provider}_omniauth_callback", via: [:get, :post]
+    end
+
+    resource :password, only: [:new, :create, :edit, :update], as: :user_password
+    resource :registration, path: '', path_names: { new: 'new' }, only: [:new, :create, :edit, :update, :destroy], as: :user_registration
   end
+  get '/login', to: 'users/sessions#new', as: :login_redirect
+  delete '/logout', to: 'users/sessions#destroy', as: :logout_redirect
 
-  # 관리사용자
-  devise_for :admins, :controllers => {  :sessions => "admins/sessions",:registrations => "admins/registrations" }, :path_names =>  {:sign_up=>'complete',:sign_in => 'login', :sign_out => 'logout'}
+  # 관리자 인증
+  scope 'admins', module: 'admins' do
+    get 'login', to: 'sessions#new', as: :new_admin_session
+    post 'login', to: 'sessions#create', as: :admin_session
+    delete 'logout', to: 'sessions#destroy', as: :destroy_admin_session
+  end
 
   # 관리자
   scope 'admin', module: 'admin', as: 'admin' do

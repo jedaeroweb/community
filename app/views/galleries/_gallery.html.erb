@@ -1,8 +1,9 @@
 
-<div id="sl-gallery" class="row" data-controller="gallery">
+<div id="sl-gallery" class="row" data-controller="gallery" data-action="turbo:before-cache@document->gallery#close"
+     data-gallery-labels-value="<%= { closeTitle: t('photo_viewer.close'), zoomTitle: t('photo_viewer.zoom'), errorMsg: t('photo_viewer.error') }.to_json %>">
 	<% if gallery %>
 		<div id="sl_gallery_left" class="col-12 col-lg-7">
-			<%=link_to gallery.photo.to_s,{:title=>gallery.title,:data=>{fancybox: 'gallery'}} do %>
+			<%=link_to gallery.photo.to_s,{:title=>gallery.title,:data=>{action: 'gallery#open'}} do %>
 				<figure>
 					<%= image_tag sl_get_thumb(gallery.photo.to_s,'large'),:alt=>gallery.title,:class=>'img-responsive w-100'  %>
 					<figcaption id="gallery<%= gallery.id %>_img<%= gallery.id %>_span" class="image_caption">

@@ -1,5 +1,5 @@
 class JobsController < ApplicationController
-  impressionist :actions => [:show]
+  include RecordsImpressions
   load_and_authorize_resource  except: [:index, :show]
   before_action :set_job, only: [:show, :edit, :update, :destroy]
 

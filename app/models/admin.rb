@@ -1,6 +1,10 @@
 class Admin < ActiveRecord::Base
-  devise :database_authenticatable, :registerable, :trackable, :validatable, :timeoutable, :rememberable
+  include SignInTrackable
 
+  has_secure_password
+  normalizes :email, with: ->(email) { email.strip.downcase }
+
+  has_many :admin_sessions, dependent: :destroy
   has_one :admin_picture, dependent: :destroy
   has_one :role_admin
   has_one :role, through: :role_admin
@@ -10,6 +14,7 @@ class Admin < ActiveRecord::Base
   validates_length_of :email, within: 4..40
   validates :email, format: { with: URI::MailTo::EMAIL_REGEXP }
   validates_uniqueness_of :email
+  validates_length_of :password, minimum: 6, allow_blank: true
   validates_length_of :name, within: 1..60
 
   def role?(role)
@@ -22,19 +27,5 @@ class Admin < ActiveRecord::Base
     else
       return false
     end
-  end
-
-  def timeout_in
-    1.day
-  end
-
-  private
-
-  def email_required?
-    false
-  end
-
-  def timeout_in
-    1.day
   end
 end

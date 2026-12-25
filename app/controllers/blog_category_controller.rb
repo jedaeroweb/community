@@ -1,5 +1,5 @@
 class BlogCategoryController < ApplicationController
-  before_action :authenticate_user!, :except => [:index,:show]
+  before_action :require_authentication, :except => [:index,:show]
   before_action :set_blog_category, only: [:show, :edit, :update, :destroy]
 
   def initialize

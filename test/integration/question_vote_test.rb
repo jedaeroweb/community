@@ -1,8 +1,6 @@
 require "test_helper"
 
 class QuestionVoteTest < ActionDispatch::IntegrationTest
-  include Devise::Test::IntegrationHelpers
-
   setup do
     @user = User.create!(email: "vote@example.com", password: "password", name: "추천인")
     @question = Question.create!(
@@ -15,7 +13,7 @@ class QuestionVoteTest < ActionDispatch::IntegrationTest
   end
 
   test "추천은 같은 번호의 이야기가 아니라 질문에 반영된다" do
-    sign_in @user
+    sign_in_as @user
     put like_question_path(@question)
 
     assert_redirected_to question_path(@question)
@@ -24,7 +22,7 @@ class QuestionVoteTest < ActionDispatch::IntegrationTest
   end
 
   test "비추천은 질문에 반영된다" do
-    sign_in @user
+    sign_in_as @user
     put dislike_question_path(@question)
 
     assert_redirected_to question_path(@question)

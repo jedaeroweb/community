@@ -39,7 +39,7 @@
                 -
                 <% end %>
               </td>
-                <td class="text-end"><%= blog.impressionist_count(:filter => :ip_address) %></td>
+                <td class="text-end"><%= blog.view_count %></td>
                 <td class="text-end text-secondary"><%= time_ago_in_words blog.created_at.to_date %></td>
                 </tr>
           <% end %>

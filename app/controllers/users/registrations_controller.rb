@@ -1,97 +1,69 @@
-class Users::RegistrationsController < Devise::RegistrationsController
+class Users::RegistrationsController < ApplicationController
   layout 'user/login'
 
-  def index
-    @users = User.order('id desc').page(params[:page]).per(10)
+  before_action :redirect_if_authenticated, only: [:new, :create]
+  before_action :require_authentication, only: [:edit, :update, :destroy]
+  before_action :set_user, only: [:edit, :update, :destroy]
 
-    respond_to do |format|
-      format.html # _slide.html.erb
-      format.json { render :json => @notices }
-    end
-  end
-
-  def show
-    @users = User.order('id desc').page(params[:page]).per(10)
-
-    respond_to do |format|
-      format.html # _slide.html.erb
-      format.json { render :json => @notices }
-    end
-  end
-
-  #GET /resource/sign_up
   def new
-      resource = build_resource({})
-      respond_with resource
+    @user = User.new
   end
 
-  # POST /resource
   def create
-    if Rails.env.production?
-      unless verify_turnstile
-        flash.now[:alert] = "로봇 차단됨"
-        render :new and return
-      end
+    @user = User.new(sign_up_params)
+
+    if Rails.env.production? && !verify_turnstile
+      flash.now[:alert] = "로봇 차단됨"
+      return render :new, status: :unprocessable_entity
     end
 
-    build_resource(resource_params)
-
-    if resource.save
-      if resource.active_for_authentication?
-        set_flash_message :notice, :signed_up if is_navigational_format?
-        sign_in(resource_name, resource)
-        respond_with resource, :location => after_sign_up_path_for(resource)
-      else
-        set_flash_message :notice, :"signed_up_but_#{resource.inactive_message}" if is_navigational_format?
-        expire_session_data_after_sign_in!
-        respond_with resource, :location => after_inactive_sign_up_path_for(resource)
-      end
+    if @user.save
+      start_new_session_for @user
+      redirect_to after_authentication_url, notice: t("authentication.signed_up")
     else
-      clean_up_passwords resource
       render :new, status: :unprocessable_entity
     end
   end
 
-  def after_sign_up_path_for(resource)
-    after_sign_in_path_for(resource)
+  def edit
   end
 
-  # The path used after sign up for inactive accounts. You need to overwrite
-  # this method in your own RegistrationsController.
-  def after_inactive_sign_up_path_for(resource)
-    respond_to?(:root_path) ? root_path : "/"
+  def update
+    attributes = account_update_params
+    current_password = attributes.delete(:current_password)
+    # 새 비밀번호를 입력하지 않으면 기존 비밀번호를 유지한다
+    attributes = attributes.except(:password, :password_confirmation) if attributes[:password].blank?
+
+    if !@user.authenticate(current_password.to_s)
+      @user.assign_attributes(attributes.slice(:name, :email))
+      @user.errors.add(:base, t("authentication.current_password_invalid"))
+      render :edit, status: :unprocessable_entity
+    elsif @user.update(attributes)
+      @user.sessions.where.not(id: Current.session.id).destroy_all if @user.saved_change_to_password_digest?
+      redirect_to root_path, notice: t("authentication.account_updated")
+    else
+      render :edit, status: :unprocessable_entity
+    end
   end
 
-  # The default url to be used after updating a resource. You need to overwrite
-  # this method in your own RegistrationsController.
-  def after_update_path_for(resource)
-    signed_in_root_path(resource)
-  end
-
-  protected
-
-  def verify_turnstile
-    token = params["cf-turnstile-response"]
-    return false if token.blank?
-
-    uri = URI("https://challenges.cloudflare.com/turnstile/v0/siteverify")
-    response = Net::HTTP.post_form(uri, {
-      "secret" => ENV["TURNSTILE_SECRET_KEY"],
-      "response" => token,
-      "remoteip" => request.remote_ip
-    })
-
-    json = JSON.parse(response.body)
-    json["success"] == true
-  end
-
-  def account_update_params
-    params.require(:user).permit(:name, :email, :password, :password_confirmation, :current_password, :description, :photo, :photo_cache)
+  def destroy
+    @user.destroy!
+    terminate_session
+    redirect_to root_path, notice: t("authentication.account_destroyed"), status: :see_other
   end
 
   private
 
-  def resource_params
-    params.require(:user).permit(:name, :email, :password, :password_confirmation, :current_password, user_pictures_attributes: [:picture])
+  # 레이아웃이 쓰는 current_user 와 분리된 객체를 수정한다
+  def set_user
+    @user = User.find(current_user.id)
+  end
+
+  def sign_up_params
+    params.require(:user).permit(:name, :email, :password, :password_confirmation, user_pictures_attributes: [:picture])
+  end
+
+  def account_update_params
+    params.require(:user).permit(:name, :email, :password, :password_confirmation, :current_password, user_pictures_attributes: [:id, :picture])
   end
 end

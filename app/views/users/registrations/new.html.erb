@@ -1,90 +1,88 @@
-<div class="row">
-  <section class="col-12 col-lg-8 col-xl-6" style="margin-left:auto;margin-right:auto">
-    <div class="row">
-      <div class="col-12">
-        <%= form_for(resource, :as => resource_name, :url => registration_path(resource_name), html: { data: { turbo: false } }) do |f| %>
-          <% if resource.errors.any? %>
-            <div id="error_explanation" class="alert alert-danger" role="alert">
-                <button type="button" class="btn-close close" data-bs-dismiss="alert" aria-label="Close"></button>
-              <h2><%= pluralize(resource.errors.count, "개의 문제") %>로 진행할 수 없습니다.</h2>
-              <ul>
-                <% resource.errors.full_messages.each do |msg| %>
-                  <li>
-                    <%= msg %>
-                  </li>
-                <% end %>
-              </ul>
-            </div>
+<%
+  field_error = ->(attribute) { @user.errors.full_messages_for(attribute).first }
+  # 사진을 첨부하면 회원 오류가 user_pictures.user.* 로 한 번 더 들어오므로 제외한다
+  other_errors = @user.errors.reject do |error|
+    %i[email password password_confirmation name].include?(error.attribute) || error.attribute.start_with?('user_pictures.user')
+  end
+%>
+<section class="auth-box">
+  <div class="auth-header">
+    <h1><%= t(:new_user) %></h1>
+    <p><%= t('authentication.sign_up_form.lead') %></p>
+  </div>
+
+  <%= form_for(@user, url: user_registration_path, html: { class: 'card auth-card', data: { turbo: false } }) do |f| %>
+    <div class="card-body">
+      <% if other_errors.any? %>
+        <div class="alert alert-danger" role="alert">
+          <% other_errors.each do |error| %><div><%= error.full_message %></div><% end %>
+        </div>
+      <% end %>
+
+      <%= f.fields_for :user_pictures, @user.user_pictures.first || @user.user_pictures.build do |pp| %>
+        <div class="auth-photo" data-controller="picture">
+          <%= pp.label :picture, class: 'auth-photo-label' do %>
+            <span class="auth-photo-circle">
+              <span class="material-icons" aria-hidden="true">photo_camera</span>
+              <img alt="" data-picture-target="image">
+            </span>
+            <span><%= t('authentication.sign_up_form.photo') %> <small>(<%= t('authentication.sign_up_form.optional') %>)</small></span>
           <% end %>
-          <article>
-            <h3>로그인 정보(필수입력)</h3>
-            <div class="card">
-              <div class="card-body">
-                <div class="form-group col-12">
-                  <%= f.label :email %>
-                  <%= f.email_field :email, :class => "form-control form-control-lg" %>
-                </div>
-                <% if devise_mapping.confirmable? && resource.pending_reconfirmation? %>
-                  <div>Currently waiting confirmation for: <%= resource.unconfirmed_email %></div>
-                <% end %>
-                <div class="form-group col-12">
-                  <%= f.label :password %>
-                  <%= f.password_field :password, :class => "form-control form-control-lg", :autocomplete => "off" %>
-                </div>
-                <div class="form-group col-12">
-                  <%= f.label :password_confirmation %>
-                  <%= f.password_field :password_confirmation, :class => "form-control form-control-lg" %>
-                </div>
-              </div>
-            </div>
-          </article>
-          <article>
-            <h3>회원 정보(선택입력)</h3>
-            <div class="card">
-              <div class="card-body">
-                <div class="form-group col-12">
-                  <%= f.label :name %>
-                  <%= f.text_field :name, :class => "form-control form-control-lg" %>
-                </div>
-                <div class="form-group col-12">
-                  <%= f.fields_for :user_pictures,resource.user_pictures.build do |pp| %>
-                    <%= pp.label :picture %>
-                    <%= pp.file_field :picture, :class => "form-control-file" %>
-                  <% end %>
-                </div>
-              </div>
-            </div>
-          </article>
-          <!-- <article>
-          <h2><%= t(:title, scope: [:activerecord, :attributes, :company]) %></h2>
-          <div class="card">
-            <div class="card-body">
-              <div class="form-group col-12">
-                <%= label_tag :title, t(:title, scope: [:activerecord, :attributes, :company]) %>
-                <%= text_field_tag :title, nil, { class: "form-control", autofocus: true } %>
-              </div>
-              <div class="form-group col-12">
-                <%= label_tag :picture %>
-                <div class="custom-file">
-                  <%= file_field_tag :picture, :class => "custom-file-input" %>
-                  <label class="custom-file-label" for="customFile" data-browse="<%= t(:browse) %>"><%= t(:choose_file) %></label>
-                </div>
-              </div>
-            </div>
-          </div>
-        </article> -->
-          <% if Rails.env.production? %>
-            <div id="turnstile-container" class="mt-3"></div>
-          <% end %>
-          <div class="d-grid gap-2 mt-3">
-            <% disabled = Rails.env.production? %>
-            <%= f.submit "저장", id: "submit-btn", class: "btn btn-lg btn-primary", disabled: disabled %>
-          </div>
-        <% end %>
+          <%= pp.file_field :picture, class: 'visually-hidden', accept: 'image/*', data: { action: 'change->picture#preview' } %>
+        </div>
+      <% end %>
+
+      <div class="auth-field">
+        <%= f.label :email, t(:email) %>
+        <%= f.email_field :email, class: ['form-control form-control-lg', { 'is-invalid': field_error.(:email) }], required: true, autofocus: true,
+                          autocomplete: 'email', placeholder: 'name@example.com', 'aria-describedby': 'email-help' %>
+        <div id="email-help">
+          <% if field_error.(:email) %><p class="auth-error"><%= field_error.(:email) %></p><% end %>
+        </div>
       </div>
+
+      <div class="auth-field">
+        <%= f.label :password %>
+        <%= f.password_field :password, class: ['form-control form-control-lg', { 'is-invalid': field_error.(:password) }], required: true,
+                             minlength: 6, maxlength: 72, autocomplete: 'new-password', 'aria-describedby': 'password-help' %>
+        <div id="password-help">
+          <% if field_error.(:password) %>
+            <p class="auth-error"><%= field_error.(:password) %></p>
+          <% else %>
+            <p class="auth-hint"><%= t('authentication.sign_up_form.password_hint') %></p>
+          <% end %>
+        </div>
+      </div>
+
+      <div class="auth-field">
+        <%= f.label :password_confirmation, t('authentication.sign_up_form.password_confirmation') %>
+        <%= f.password_field :password_confirmation, class: ['form-control form-control-lg', { 'is-invalid': field_error.(:password_confirmation) }], required: true,
+                             maxlength: 72, autocomplete: 'new-password', 'aria-describedby': 'password-confirmation-help' %>
+        <div id="password-confirmation-help">
+          <% if field_error.(:password_confirmation) %><p class="auth-error"><%= field_error.(:password_confirmation) %></p><% end %>
+        </div>
+      </div>
+
+      <div class="auth-field">
+        <%= f.label :name do %><%= User.human_attribute_name(:name) %> <small>(<%= t('authentication.sign_up_form.optional') %>)</small><% end %>
+        <%= f.text_field :name, class: ['form-control form-control-lg', { 'is-invalid': field_error.(:name) }], maxlength: 60, autocomplete: 'nickname', 'aria-describedby': 'name-help' %>
+        <div id="name-help">
+          <% if field_error.(:name) %><p class="auth-error"><%= field_error.(:name) %></p><% end %>
+        </div>
+      </div>
+
+      <% if Rails.env.production? %>
+        <div id="turnstile-container" class="mb-3"></div>
+      <% end %>
+      <div class="d-grid">
+        <%= f.submit t(:new_user), id: 'submit-btn', class: 'btn btn-lg btn-primary', disabled: Rails.env.production? %>
+      </div>
+      <p class="auth-switch"><%= t('authentication.sign_up_form.have_account') %> <%= link_to t(:login), new_user_session_path %></p>
     </div>
-  </section>
-</div>
+  <% end %>
+
+  <%= render 'users/sns' %>
+</section>
 <% if Rails.env.production? %>
   <script>
       window.turnstileLoaded = function () {

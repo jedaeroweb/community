@@ -1,22 +1,38 @@
-class Admins::SessionsController < Devise::SessionsController
+require 'ipaddr'
+
+class Admins::SessionsController < ApplicationController
+  include AdminAuthentication
+
   layout 'admin/login'
 
+  before_action :redirect_if_admin_authenticated, only: [:new, :create]
+  rate_limit to: 10, within: 3.minutes, only: :create,
+             with: -> { redirect_to new_admin_session_path, alert: t("authentication.rate_limited") }
+
+  def new
+  end
+
   def create
-    super
+    credentials = params.expect(admin: [:email, :password, :remember_me])
 
-    require 'ipaddr'
-    AdminLoginLog.create!(admin_id: current_admin.id, client_ip: IPAddr.new(request.remote_ip).to_i)
-  end
-
-  def after_sign_in_path_for(_resource)
-    session['user_return_to'] || admin_root_path
-  end
-
-  def after_sign_out_path_for(_resource_or_scope)
-    if Rails.application.config.i18n.default_locale==I18n.locale
-      new_admin_session_path()
+    if (admin = Admin.authenticate_by(email: credentials[:email].to_s, password: credentials[:password].to_s))
+      start_new_admin_session_for admin, remember_me: credentials[:remember_me] == "1"
+      AdminLoginLog.create!(admin_id: admin.id, client_ip: IPAddr.new(request.remote_ip).to_i)
+      redirect_to admin_root_path, notice: t("authentication.signed_in")
     else
-      new_admin_session_path(:locale=>I18n.locale)
+      flash.now[:alert] = t("authentication.invalid")
+      render :new, status: :unprocessable_entity
     end
+  end
+
+  def destroy
+    terminate_admin_session
+    redirect_to new_admin_session_path, notice: t("authentication.signed_out"), status: :see_other
+  end
+
+  private
+
+  def redirect_if_admin_authenticated
+    redirect_to admin_root_path if current_admin
   end
 end

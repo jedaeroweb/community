@@ -1,4 +1,5 @@
 class UsersController < ApplicationController
+  before_action :require_authentication, except: [:show]
   load_and_authorize_resource  except: [:show]
   before_action :set_user, only: [:index, :edit, :update, :destroy]
 
@@ -80,6 +81,6 @@ class UsersController < ApplicationController
 
   # Only allow a list of trusted parameters through.
   def user_params
-    params.require(:user).permit(:name, :email, :password, :password_confirmation, :current_password, :remember_me, user_pictures_attributes: [:picture])
+    params.require(:user).permit(:name, :email, :password, :password_confirmation, user_pictures_attributes: [:picture])
   end
 end

@@ -1,5 +1,5 @@
 class Question < ApplicationRecord
-  is_impressionable
+  include Impressionable
   acts_as_votable
   has_rich_text :content
 

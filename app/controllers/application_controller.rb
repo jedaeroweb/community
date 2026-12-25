@@ -1,4 +1,6 @@
 class ApplicationController < ActionController::Base
+  include Authentication
+
   PER_PAGE_OPTIONS = [6, 12, 18, 24, 32].freeze
   DEFAULT_PER_PAGE = 12
   # 페이지당 개수 선택을 제공하는 게시판
@@ -156,7 +158,7 @@ class ApplicationController < ActionController::Base
   # 필요하면 각 컨트롤러에서 override 하거나 @seo_noindex = true 로 지정
   def seo_noindex?
     return true if @seo_noindex
-    return true if devise_controller?
+    return true if %w[sessions registrations passwords].include?(controller_name)
     return true if %w[users answers user_point_logs].include?(controller_name)
     return true if %w[new create edit update].include?(action_name)
     return true if params[:no_layout].present?
