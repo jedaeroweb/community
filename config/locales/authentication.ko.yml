@@ -1,0 +1,51 @@
+ko:
+  authentication:
+    already_authenticated: 이미 로그인되어 있습니다.
+    unauthenticated: 먼저 로그인후 진행해주세요
+    invalid: 아이디나 비밀번호가 맞지않습니다.
+    rate_limited: 로그인 시도가 너무 많습니다. 잠시 후 다시 시도해주세요.
+    signed_in: 성공적으로 로그인이 되었습니다.
+    signed_out: 정상적으로 로그아웃 되었습니다.
+    signed_up: 안녕하세요! 성공적으로 가입되었습니다.
+    account_updated: 당신의 계정을 성공적으로 업데이트 하였습니다.
+    account_destroyed: 잘가세요! 계정이 성공적으로 제거 되었습니다. 다시 볼 수 있기를 바랍니다.
+    current_password_invalid: 현재 비밀번호가 올바르지 않습니다.
+    omniauth_failure: 소셜 로그인에 실패했습니다. 다시 시도해주세요.
+    forgot_password: 비밀번호를 잊으셨나요?
+    send_reset_instructions: 비밀번호 재설정 안내 받기
+    reset_instructions_sent: 등록된 이메일 주소라면 잠시 후에 비밀번호 재설정 메일을 받을 수 있습니다.
+    reset_token_invalid: 비밀번호 재설정 링크가 올바르지 않거나 만료되었습니다. 다시 요청해주세요.
+    change_password: 비밀번호 변경
+    new_password: 새 비밀번호
+    password_updated: 비밀번호를 변경했습니다. 새 비밀번호로 로그인해주세요.
+    sign_up_form:
+      lead: 이메일로 간단히 가입하고 바로 글을 남겨보세요.
+      photo: 프로필 사진
+      optional: 선택
+      password_hint: 6자 이상 입력해주세요.
+      password_confirmation: 비밀번호 확인
+      have_account: 이미 회원이신가요?
+    reset_mail:
+      subject: 비밀번호 재설정하는 방법
+      greeting: "%{recipient}님"
+      instruction: 비밀번호 변경 요청을 받았습니다. 15분 안에 아래 링크에서 새 비밀번호를 설정해주세요.
+      action: 비밀번호 변경
+      ignore: 비밀번호 변경을 요청하지 않으셨다면 이 메일을 무시하십시오.
+  activerecord:
+    attributes:
+      user:
+        current_password: 현재 비밀번호
+        sign_in_count: 로그인 수
+        current_sign_in_at: 현재 접속 시간
+        current_sign_in_ip: 현재 접속 IP주소
+        last_sign_in_at: 마지막 접속 시간
+        last_sign_in_ip: 마지막 접속 IP주소
+      admin:
+        remember_me: 로그인 정보 기억하기
+        current_sign_in_at: 현재 접속 시간
+        current_sign_in_ip: 현재 접속 IP주소
+        last_sign_in_at: 마지막 접속 시간
+        last_sign_in_ip: 마지막 접속 IP주소
+  errors:
+    messages:
+      not_saved: "%{count}개의 오류로 인해 %{resource}이(가) 저장되지 못했습니다."

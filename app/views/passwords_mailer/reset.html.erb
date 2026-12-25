@@ -1,0 +1,7 @@
+<p><%= t("authentication.reset_mail.greeting", recipient: @user.name) %></p>
+
+<p><%= t("authentication.reset_mail.instruction") %></p>
+
+<p><%= link_to t("authentication.reset_mail.action"), edit_user_password_url(token: @user.password_reset_token) %></p>
+
+<p><%= t("authentication.reset_mail.ignore") %></p>
