@@ -19,9 +19,9 @@ class UsersController < ApplicationController
   end
 
   def show
-    @user = User.find(params[:id])
-
-    condition = { user_id: @user,enable: true }
+    # @user 를 쓰면 사이드바 로그인 폼에 이 회원의 이메일이 채워진다
+    @member = User.where(enable: true).find(params[:id])
+    @title = @member.name
   end
 
   # GET /Users/complete

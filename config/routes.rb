@@ -59,6 +59,8 @@ Rails.application.routes.draw do
     resource :password, only: [:new, :create, :edit, :update], as: :user_password
     resource :registration, path: '', path_names: { new: 'new' }, only: [:new, :create, :edit, :update, :destroy], as: :user_registration
   end
+  # 공개 회원 페이지 (구조화 데이터의 작성자 url)
+  resources :users, only: [:show], constraints: { id: /\d+/ }
   get '/login', to: 'users/sessions#new', as: :login_redirect
   delete '/logout', to: 'users/sessions#destroy', as: :logout_redirect
 

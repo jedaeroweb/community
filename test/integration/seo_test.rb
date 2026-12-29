@@ -36,6 +36,37 @@ class SeoTest < ActionDispatch::IntegrationTest
     assert_equal title, data["headline"]
   end
 
+  test "질문 JSON-LD는 작성자 url과 답변 추천수를 포함한다" do
+    question = create_question
+    answerer = User.create!(email: "answer@example.com", password: "password", name: "답변자", url: "https://example.com")
+    answer = Answer.create!(question: question, user: answerer, content: "답변")
+    answer.liked_by @user
+
+    get question_path(question)
+    entity = JSON.parse(css_select("script[type='application/ld+json']").first.text)["mainEntity"]
+    assert_equal user_url(@user), entity["author"]["url"]
+    assert_equal 0, entity["upvoteCount"]
+    suggested = entity["suggestedAnswer"].first
+    assert_equal "https://example.com", suggested["author"]["url"]
+    assert_equal 1, suggested["upvoteCount"]
+  end
+
+  test "답변이 없는 질문은 QAPage를 출력하지 않는다" do
+    get question_path(create_question)
+    assert_response :success
+    assert_not_includes response.body, "QAPage"
+  end
+
+  test "JSON-LD 작성자 url로 쓰는 회원 페이지가 열린다" do
+    get user_path(@user)
+    assert_response :success
+    assert_not_includes response.body, @user.email
+
+    @user.update!(enable: false)
+    get user_path(@user)
+    assert_response :not_found
+  end
+
   test "숨긴 글, 필터 목록, 빈 페이지, 로그인 페이지는 noindex" do
     [talk_path(create_talk("숨긴 글", enable: false)), talks_path(list_type: "list"),
      talks_path(page: 999), tag_path(tag: "없는태그"), new_user_session_path, new_user_password_path].each do |path|
@@ -55,6 +86,12 @@ class SeoTest < ActionDispatch::IntegrationTest
   end
 
   private
+
+  def create_question
+    Question.create!(title: "질문입니다", content: "본문", user: @user,
+                     program_language: ProgramLanguage.create!(title: "Ruby"),
+                     question_category: QuestionCategory.create!(title: "일반"))
+  end
 
   def create_talk(title, **attributes)
     Talk.create!(title: title, content: "<div>본문 내용</div>", user: @user, **attributes)

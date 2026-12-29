@@ -1,6 +1,8 @@
 module JsonLdHelper
   # </script> 등이 포함된 사용자 입력이 스크립트를 깨거나 주입되지 않도록 이스케이프해서 출력
   def json_ld_script(data)
+    return if data.blank?
+
     content_tag(:script, raw(json_escape(data.to_json)), type: 'application/ld+json')
   end
 
@@ -16,8 +18,12 @@ module JsonLdHelper
     }
   end
 
+  # url 은 회원이 등록한 홈페이지, 없으면 회원 페이지
   def json_ld_author(user)
-    { "@type": "Person", "name": user&.name || "익명", "url": user&.url.presence }.compact
+    return { "@type": "Person", "name": "익명" } unless user
+
+    homepage = user.url if user.url.to_s.match?(%r{\Ahttps?://}i)
+    { "@type": "Person", "name": user.name.presence || "익명", "url": homepage || (user_url(user) if user.enable) }.compact
   end
 
   # 홈 > 게시판 > 글
@@ -105,7 +111,7 @@ module JsonLdHelper
       },
       "headline": post.title,
       "description": controller.send(:seo_excerpt, post.description.presence || post.content),
-      "image": controller.send(:seo_absolute_url, post.blog_picture&.picture&.url),
+      "image": controller.send(:seo_absolute_url, post.blog_picture&.picture&.url) || t(:meta_image),
       "author": json_ld_author(post.user),
       "publisher": json_ld_publisher,
       "genre": post.blog_category.title,
@@ -170,6 +176,7 @@ module JsonLdHelper
       "@type": "Article",
       "headline": record.try(:title) || record.try(:name),
       "description": controller.send(:seo_excerpt, record.content),
+      "image": @meta_image.presence || t(:meta_image),
       "author": record.respond_to?(:user) ? json_ld_author(record.user) : json_ld_publisher,
       "publisher": json_ld_publisher,
       "datePublished": record.created_at.iso8601,
@@ -182,7 +189,10 @@ module JsonLdHelper
   end
 
 
+  # 답변이 없는 질문은 Google QAPage 대상이 아니므로 출력하지 않는다
   def qa_page_jsonld(question)
+    return if question.answers.empty?
+
     {
       "@context": "https://schema.org",
       "@type": "QAPage",
@@ -198,7 +208,7 @@ module JsonLdHelper
     entity = {
       "@type": "Question",
       "name": question.title.to_s.squish,
-      "text": question.content.to_plain_text.squish,
+      "text": question.content.to_plain_text.squish.presence || question.title.to_s.squish,
       "answerCount": accepted.size + others.size,
       "upvoteCount": question.cached_votes_up.to_i,
       "datePublished": question.created_at.iso8601,
@@ -218,6 +228,7 @@ module JsonLdHelper
       "@type": "Answer",
       "text": answer.content.to_plain_text.squish,
       "url": "#{question_url(question)}#answer-#{answer.id}",
+      "upvoteCount": answer.get_upvotes.size,
       "datePublished": answer.created_at.iso8601,
       "author": json_ld_author(answer.user)
     }
